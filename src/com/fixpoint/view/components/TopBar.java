@@ -23,20 +23,23 @@ public class TopBar extends JPanel {
     public TopBar() {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
-        setPreferredSize(new Dimension(0, 64));
+        setPreferredSize(new Dimension(0, 74)); // Dinaikkan dari 64 ke 74
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, ColorPalette.BORDER),
                 BorderFactory.createEmptyBorder(10, 24, 10, 24)
         ));
 
-        JPanel left = new JPanel(new GridLayout(2, 1, 0, 2));
+        JPanel left = new JPanel();
+        left.setLayout(new javax.swing.BoxLayout(left, javax.swing.BoxLayout.Y_AXIS));
         left.setOpaque(false);
         lblTitle.setFont(ColorPalette.FONT_TITLE);
         lblTitle.setForeground(ColorPalette.TEXT_PRIMARY);
         lblSubtitle.setFont(ColorPalette.FONT_SMALL);
         lblSubtitle.setForeground(ColorPalette.TEXT_SECONDARY);
         left.add(lblTitle);
+        left.add(javax.swing.Box.createVerticalStrut(3));
         left.add(lblSubtitle);
+
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         right.setOpaque(false);

@@ -48,6 +48,12 @@ public class Servis implements Searchable, Reportable {
     public double hitungTotalTagihanAktual() {
         double jasa = estimasiBiaya != null ? estimasiBiaya.getBiayaJasa() : 0;
         double partAktual = hitungTotalSparepartTerpakai();
+
+        // Jika perbaikan sudah selesai, tagih berdasarkan sparepart yang benar-benar terpakai
+        if (status == StatusServis.SELESAI || status == StatusServis.DIAMBIL_PELANGGAN) {
+            return jasa + partAktual;
+        }
+        // Selama belum selesai, tampilkan aktual jika sudah ada part dipakai, atau estimasi awal
         if (partAktual > 0) {
             return jasa + partAktual;
         }

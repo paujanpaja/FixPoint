@@ -110,11 +110,118 @@ public class FixPointLogicTest {
             assertTrue(StatusServis.fromDb("MENUNGGU_PERSETUJUAN") == StatusServis.MENUNGGU_PERSETUJUAN, "Enum mapping valid");
         });
 
+        test("13. Estimasi Menolak Biaya Tak Valid", () -> {
+            EstimasiBiaya eb = new EstimasiBiaya();
+            assertThrows(ValidationException.class, () -> eb.setBiayaJasa(-1));
+            assertThrows(ValidationException.class, () -> eb.setBiayaSparepart(Double.NaN));
+            assertThrows(ValidationException.class, () -> eb.setBiayaJasa(Double.POSITIVE_INFINITY));
+        });
+
+        test("14. Estimasi Nol dan Perubahan Komponen", () -> {
+            EstimasiBiaya eb = new EstimasiBiaya();
+            eb.setBiayaJasa(0);
+            eb.setBiayaSparepart(0);
+            assertTrue(eb.getTotalBiaya() == 0, "Estimasi nol harus tetap dapat dihitung");
+
+            eb.setBiayaJasa(125000);
+            eb.setBiayaSparepart(275000);
+            assertTrue(eb.getTotalBiaya() == 400000, "Total estimasi harus diperbarui otomatis");
+        });
+
+        test("15. Penggunaan Sparepart Menolak Jumlah Tak Valid", () -> {
+            Sparepart sp = new Sparepart(1, "LCD", "LCD", 2000000, 5, 1);
+            assertThrows(ValidationException.class, () -> new PenggunaanSparepart(1, sp, 0));
+            assertThrows(ValidationException.class, () -> new PenggunaanSparepart(1, sp, -2));
+        });
+
+        test("16. Penambahan Stok Sparepart Berhasil dan Gagal", () -> {
+            Sparepart sp = new Sparepart(1, "Baterai", "Baterai", 350000, 4, 2);
+            sp.tambahStok(3);
+            assertTrue(sp.getStok() == 7, "Penambahan stok harus menambah menjadi 7");
+            assertThrows(ValidationException.class, () -> sp.tambahStok(0));
+        });
+
+        test("17. Pembayaran Menolak Jumlah dan Metode Tak Valid", () -> {
+            assertThrows(ValidationException.class, () ->
+                    ValidationUtil.validateFiniteAmount(-1, "Jumlah bayar", false));
+            assertThrows(ValidationException.class, () ->
+                    ValidationUtil.validateFiniteAmount(Double.NaN, "Jumlah bayar", false));
+        });
+
+        test("18. Total Tagihan Menggunakan Sparepart Aktual", () -> {
+            Servis servis = new Servis();
+            EstimasiBiaya eb = new EstimasiBiaya(1, 1, 150000, 300000, "DISETUJUI", "OK");
+            servis.setEstimasiBiaya(eb);
+
+            Sparepart lcd = new Sparepart(1, "LCD", "LCD", 275000, 5, 1);
+            Sparepart baterai = new Sparepart(2, "Baterai", "Baterai", 100000, 5, 1);
+            servis.getDaftarSparepart().add(new PenggunaanSparepart(1, lcd, 1));
+            servis.getDaftarSparepart().add(new PenggunaanSparepart(1, baterai, 2));
+
+            assertTrue(servis.hitungTotalSparepartTerpakai() == 475000,
+                    "Total sparepart aktual harus 475000");
+            assertTrue(servis.hitungTotalTagihanAktual() == 625000,
+                    "Tagihan aktual harus jasa ditambah sparepart aktual");
+        });
+
+        test("19. Subtotal Sparepart Diperbarui Otomatis", () -> {
+            PenggunaanSparepart usage = new PenggunaanSparepart();
+            usage.setJumlah(3);
+            usage.setHargaSatuan(75000);
+            assertTrue(usage.getSubtotal() == 225000, "Subtotal harus 3 x 75000");
+        });
+
+        test("20. Pembayaran Menolak Jumlah Bayar Kurang dari Nol", () -> {
+            assertThrows(IllegalArgumentException.class, () -> new com.fixpoint.model.Pembayaran(0, "TUNAI", 100000));
+            assertThrows(ValidationException.class, () -> new com.fixpoint.model.Pembayaran(1, "", 100000));
+            assertThrows(ValidationException.class, () -> new com.fixpoint.model.Pembayaran(1, "TUNAI", 0));
+        });
+
+        test("21. Tagihan Servis Selesai Tanpa Sparepart Terpakai (Berhasil)", () -> {
+            Servis servis = new Servis();
+            // Estimasi awal jasa 100rb + sparepart 250rb = 350rb
+            EstimasiBiaya eb = new EstimasiBiaya(1, 1, 100000, 250000, "DISETUJUI", "OK");
+            servis.setEstimasiBiaya(eb);
+            // Ternyata saat diperbaiki tidak ada sparepart yang dipakai, lalu servis SELESAI
+            servis.setStatus(StatusServis.SELESAI);
+            assertTrue(servis.hitungTotalTagihanAktual() == 100000,
+                    "Tagihan servis selesai tanpa pemakaian sparepart harus hanya biaya jasa (100000)");
+        });
+
+        test("22. Pembayaran Normalisasi Huruf & Kembalian (Berhasil)", () -> {
+            com.fixpoint.model.Pembayaran p = new com.fixpoint.model.Pembayaran(1, "  qris  ", 250000);
+            assertTrue("QRIS".equals(p.getMetodeBayar()), "Metode bayar harus dinormalisasi menjadi QRIS");
+            assertTrue(p.getJumlahBayar() == 250000, "Jumlah bayar harus 250000");
+        });
+
+        test("23. Pembayaran Metode Tidak Terdaftar Ditolak (Gagal)", () -> {
+            assertThrows(ValidationException.class, () ->
+                    new com.fixpoint.model.Pembayaran(1, "KREDIT_HUTANG", 150000));
+        });
+
+        test("24. Validasi Pembayaran Kurang dari Tagihan (Gagal)", () -> {
+            Servis servis = new Servis();
+            servis.setStatus(StatusServis.SELESAI);
+            servis.setEstimasiBiaya(new EstimasiBiaya(1, 1, 150000, 100000, "DISETUJUI", "OK"));
+            double tagihan = servis.hitungTotalTagihanAktual(); // 150.000 (hanya jasa karena tidak ada part dipakai)
+            double bayarKurang = 100000;
+            assertTrue(bayarKurang < tagihan, "Simulasi pembayaran kurang dari tagihan harus terdeteksi");
+        });
+
+        test("25. Simulasi Pengembalian Stok Sparepart Saat Batal (Berhasil)", () -> {
+            Sparepart sp = new Sparepart(1, "Konektor Cas", "Konektor", 75000, 5, 2);
+            sp.kurangiStok(2); // Dipakai saat perbaikan -> sisa 3
+            assertTrue(sp.getStok() == 3, "Stok berkurang menjadi 3");
+            sp.tambahStok(2); // Dikembalikan saat servis dibatalkan -> kembali 5
+            assertTrue(sp.getStok() == 5, "Stok harus kembali menjadi 5 setelah restock");
+        });
+
         System.out.println("=====================================");
         System.out.println("Total Passed: " + passed + " | Failed: " + failed);
         if (failed > 0) {
             System.exit(1);
         }
+        
     }
 
     private static void test(String name, Runnable body) {

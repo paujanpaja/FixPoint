@@ -50,10 +50,18 @@ public class PembayaranService {
         }
 
         String metode = ValidationUtil.requireNonEmpty(metodeBayar, "Metode pembayaran").toUpperCase();
+        if (!metode.equals("TUNAI") && !metode.equals("TRANSFER") && !metode.equals("QRIS")) {
+            throw new ValidationException("Metode pembayaran harus TUNAI, TRANSFER, atau QRIS.");
+        }
+        ValidationUtil.validateFiniteAmount(jumlahBayar, "Jumlah bayar", false);
         double totalTagihan = s.hitungTotalTagihanAktual();
+        if (totalTagihan <= 0) {
+            throw new BusinessRuleException("Total tagihan tidak valid (Rp 0). Periksa kembali biaya jasa/sparepart.");
+        }
         if (jumlahBayar < totalTagihan) {
             throw new ValidationException("Jumlah bayar tidak boleh kurang dari total tagihan.");
         }
+
 
         Pembayaran p = new Pembayaran(servisId, metode, totalTagihan);
         pembayaranDAO.prosesPembayaran(p);

@@ -1,6 +1,7 @@
 package com.fixpoint.model;
 
 import com.fixpoint.exception.InsufficientStockException;
+import com.fixpoint.exception.ValidationException;
 
 /**
  * Model data Sparepart / suku cadang perangkat.
@@ -39,9 +40,10 @@ public class Sparepart implements Searchable {
     }
 
     public void tambahStok(int jumlah) {
-        if (jumlah > 0) {
-            this.stok += jumlah;
+        if (jumlah <= 0) {
+            throw new ValidationException("Jumlah penambahan stok harus lebih dari 0.");
         }
+        this.stok += jumlah;
     }
 
     public boolean isStokMenipis() {
@@ -77,6 +79,9 @@ public class Sparepart implements Searchable {
     }
 
     public void setHargaSatuan(double hargaSatuan) {
+        if (hargaSatuan <= 0 || Double.isNaN(hargaSatuan) || Double.isInfinite(hargaSatuan)) {
+            throw new ValidationException("Harga satuan harus berupa angka lebih dari 0.");
+        }
         this.hargaSatuan = hargaSatuan;
     }
 
@@ -85,6 +90,9 @@ public class Sparepart implements Searchable {
     }
 
     public void setStok(int stok) {
+        if (stok < 0) {
+            throw new ValidationException("Stok tidak boleh negatif.");
+        }
         this.stok = stok;
     }
 
@@ -93,6 +101,9 @@ public class Sparepart implements Searchable {
     }
 
     public void setStokMinimum(int stokMinimum) {
+        if (stokMinimum < 0) {
+            throw new ValidationException("Stok minimum tidak boleh negatif.");
+        }
         this.stokMinimum = stokMinimum;
     }
 

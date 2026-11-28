@@ -24,6 +24,27 @@ public final class IconFactory {
         return new VectorIcon(type, color, size);
     }
 
+    public static Icon loadLogo(int targetHeight) {
+        java.net.URL url = IconFactory.class.getResource("/resources/logo.png");
+        if (url == null) {
+            return create(Type.WRENCH, ColorPalette.ACCENT, targetHeight);
+        }
+        javax.swing.ImageIcon raw = new javax.swing.ImageIcon(url);
+        int origW = raw.getIconWidth();
+        int origH = raw.getIconHeight();
+        int targetWidth = (origH > 0) ? (int) Math.round((double) origW / origH * targetHeight) : targetHeight;
+
+        java.awt.Image img = raw.getImage()
+                .getScaledInstance(targetWidth, targetHeight, java.awt.Image.SCALE_SMOOTH);
+        return new javax.swing.ImageIcon(img);
+    }
+
+
+    public static java.awt.Image loadLogoImage() {
+        java.net.URL url = IconFactory.class.getResource("/resources/logo.png");
+        return url != null ? new javax.swing.ImageIcon(url).getImage() : null;
+    }
+
     private static final class VectorIcon implements Icon {
         private final Type type;
         private final Color color;

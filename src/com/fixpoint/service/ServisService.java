@@ -152,6 +152,9 @@ public class ServisService {
         if (s.getStatus() != StatusServis.MENUNGGU_PEMERIKSAAN) {
             throw new BusinessRuleException("Pemeriksaan hanya dapat dimulai dari status 'Menunggu Pemeriksaan'.");
         }
+        if (s.getTeknisi() == null || !s.getTeknisi().isAktif()) {
+            throw new BusinessRuleException("Teknisi yang ditugaskan tidak aktif. Silakan alihkan ke teknisi aktif.");
+        }
         servisDAO.updateStatus(servisId, StatusServis.SEDANG_DIPERIKSA, null);
     }
 
@@ -170,9 +173,14 @@ public class ServisService {
 
         String desc = ValidationUtil.requireNonEmpty(deskripsiDiagnosis, "Deskripsi diagnosis");
         String tingkat = ValidationUtil.requireNonEmpty(tingkatKerusakan, "Tingkat kerusakan");
-        if (biayaJasa < 0 || biayaSparepart < 0) {
-            throw new ValidationException("Biaya jasa dan sparepart tidak boleh negatif.");
+        String tingkatNormal = tingkat.toUpperCase();
+        if (!tingkatNormal.equals("RINGAN")
+                && !tingkatNormal.equals("SEDANG")
+                && !tingkatNormal.equals("BERAT")) {
+            throw new ValidationException("Tingkat kerusakan harus RINGAN, SEDANG, atau BERAT.");
         }
+        ValidationUtil.validateFiniteAmount(biayaJasa, "Biaya jasa", true);
+        ValidationUtil.validateFiniteAmount(biayaSparepart, "Biaya sparepart", true);
         if (biayaJasa + biayaSparepart <= 0) {
             throw new ValidationException("Total estimasi biaya harus lebih dari 0.");
         }
@@ -180,7 +188,7 @@ public class ServisService {
         Diagnosis diag = new Diagnosis();
         diag.setServisId(servisId);
         diag.setDeskripsi(desc);
-        diag.setTingkatKerusakan(tingkat);
+        diag.setTingkatKerusakan(tingkatNormal);
         diagnosisDAO.saveOrUpdate(diag);
 
         EstimasiBiaya est = new EstimasiBiaya();
@@ -251,8 +259,10 @@ public class ServisService {
                 || s.getStatus() == StatusServis.DIBATALKAN) {
             throw new BusinessRuleException("Servis dengan status '" + s.getStatus().getLabel() + "' tidak dapat dibatalkan.");
         }
+        penggunaanDAO.kembalikanStokDanHapusPemakaian(servisId);
         servisDAO.updateStatus(servisId, StatusServis.DIBATALKAN, Timestamp.from(Instant.now()));
     }
+
 
     public Map<String, Integer> getStatusSummary() {
         return servisDAO.countByStatusSummary();

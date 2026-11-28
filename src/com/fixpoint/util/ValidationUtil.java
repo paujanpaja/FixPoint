@@ -62,4 +62,13 @@ public final class ValidationUtil {
             throw new ValidationException(fieldName + " harus berupa bilangan bulat yang valid.");
         }
     }
+
+    public static void validateFiniteAmount(double value, String fieldName, boolean allowZero) {
+        if (Double.isNaN(value) || Double.isInfinite(value)) {
+            throw new ValidationException(fieldName + " harus berupa angka yang valid.");
+        }
+        if (allowZero ? value < 0 : value <= 0) {
+            throw new ValidationException(fieldName + (allowZero ? " tidak boleh negatif." : " harus lebih dari 0."));
+        }
+    }
 }

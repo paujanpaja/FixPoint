@@ -1,5 +1,7 @@
 package com.fixpoint.model;
 
+import com.fixpoint.exception.ValidationException;
+import com.fixpoint.util.ValidationUtil;
 import java.sql.Timestamp;
 
 /**
@@ -19,6 +21,12 @@ public class PenggunaanSparepart {
     }
 
     public PenggunaanSparepart(int servisId, Sparepart sparepart, int jumlah) {
+        if (jumlah <= 0) {
+            throw new ValidationException("Jumlah sparepart harus lebih dari 0.");
+        }
+        if (sparepart == null) {
+            throw new ValidationException("Sparepart wajib dipilih.");
+        }
         this.servisId = servisId;
         this.sparepartId = sparepart.getId();
         this.namaSparepart = sparepart.getNama();
@@ -69,6 +77,9 @@ public class PenggunaanSparepart {
     }
 
     public void setJumlah(int jumlah) {
+        if (jumlah <= 0) {
+            throw new ValidationException("Jumlah sparepart harus lebih dari 0.");
+        }
         this.jumlah = jumlah;
         hitungSubtotal();
     }
@@ -78,6 +89,7 @@ public class PenggunaanSparepart {
     }
 
     public void setHargaSatuan(double hargaSatuan) {
+        ValidationUtil.validateFiniteAmount(hargaSatuan, "Harga satuan sparepart", false);
         this.hargaSatuan = hargaSatuan;
         hitungSubtotal();
     }

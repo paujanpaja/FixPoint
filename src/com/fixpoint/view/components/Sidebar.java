@@ -55,7 +55,7 @@ public class Sidebar extends JPanel {
         header.setBackground(ColorPalette.NAVY_DARK);
         header.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
 
-        JLabel iconLabel = new JLabel(IconFactory.create(IconFactory.Type.WRENCH, ColorPalette.ACCENT, 24));
+        JLabel iconLabel = new JLabel(IconFactory.loadLogo(58));
 
         JPanel textPanel = new JPanel(new GridLayout(2, 1, 0, 2));
         textPanel.setOpaque(false);

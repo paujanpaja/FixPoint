@@ -1,5 +1,7 @@
 package com.fixpoint.model;
 
+import com.fixpoint.exception.ValidationException;
+import com.fixpoint.util.ValidationUtil;
 import java.sql.Timestamp;
 
 /**
@@ -20,8 +22,16 @@ public class Pembayaran {
     }
 
     public Pembayaran(int servisId, String metodeBayar, double jumlahBayar) {
+        if (servisId <= 0) {
+            throw new IllegalArgumentException("ID servis tidak valid.");
+        }
+        String metode = ValidationUtil.requireNonEmpty(metodeBayar, "Metode pembayaran").toUpperCase();
+        if (!metode.equals("TUNAI") && !metode.equals("TRANSFER") && !metode.equals("QRIS")) {
+            throw new ValidationException("Metode pembayaran harus TUNAI, TRANSFER, atau QRIS.");
+        }
+        ValidationUtil.validateFiniteAmount(jumlahBayar, "Jumlah bayar", false);
         this.servisId = servisId;
-        this.metodeBayar = metodeBayar;
+        this.metodeBayar = metode;
         this.jumlahBayar = jumlahBayar;
         this.status = "LUNAS";
     }

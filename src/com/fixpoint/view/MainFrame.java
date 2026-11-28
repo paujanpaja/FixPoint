@@ -36,8 +36,12 @@ public class MainFrame extends JFrame {
 
     private final Map<String, RefreshablePanel> pageMap = new LinkedHashMap<>();
 
-    public MainFrame() {
+        public MainFrame() {
         setTitle("FixPoint – Device Repair Management System");
+        java.awt.Image appIcon = com.fixpoint.util.IconFactory.loadLogoImage();
+        if (appIcon != null) {
+            setIconImage(appIcon);
+        }
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(1080, 680));
         setSize(1280, 780);

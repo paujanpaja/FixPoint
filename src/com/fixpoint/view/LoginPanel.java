@@ -57,7 +57,7 @@ public class LoginPanel extends JPanel {
         content.setOpaque(false);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
-        JLabel iconLbl = new JLabel(IconFactory.create(IconFactory.Type.WRENCH, ColorPalette.ACCENT, 44));
+        JLabel iconLbl = new JLabel(IconFactory.loadLogo(98));
         JLabel title = new JLabel("FixPoint");
         title.setFont(new Font(ColorPalette.FONT_FAMILY, Font.BOLD, 34));
         title.setForeground(Color.WHITE);

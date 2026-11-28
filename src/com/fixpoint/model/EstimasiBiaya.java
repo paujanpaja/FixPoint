@@ -1,5 +1,6 @@
 package com.fixpoint.model;
 
+import com.fixpoint.util.ValidationUtil;
 import java.sql.Timestamp;
 
 /**
@@ -24,11 +25,10 @@ public class EstimasiBiaya {
                          String statusPersetujuan, String catatan) {
         this.id = id;
         this.servisId = servisId;
-        this.biayaJasa = biayaJasa;
-        this.biayaSparepart = biayaSparepart;
+        setBiayaJasa(biayaJasa);
+        setBiayaSparepart(biayaSparepart);
         this.statusPersetujuan = statusPersetujuan;
         this.catatan = catatan;
-        hitungTotal();
     }
 
     public double hitungTotal() {
@@ -57,6 +57,7 @@ public class EstimasiBiaya {
     }
 
     public void setBiayaJasa(double biayaJasa) {
+        ValidationUtil.validateFiniteAmount(biayaJasa, "Biaya jasa", true);
         this.biayaJasa = biayaJasa;
         hitungTotal();
     }
@@ -66,6 +67,7 @@ public class EstimasiBiaya {
     }
 
     public void setBiayaSparepart(double biayaSparepart) {
+        ValidationUtil.validateFiniteAmount(biayaSparepart, "Biaya sparepart", true);
         this.biayaSparepart = biayaSparepart;
         hitungTotal();
     }

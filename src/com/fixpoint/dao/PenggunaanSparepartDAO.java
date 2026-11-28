@@ -108,6 +108,37 @@ public class PenggunaanSparepartDAO {
         }
     }
 
+    public void kembalikanStokDanHapusPemakaian(int servisId) {
+        List<PenggunaanSparepart> terpakai = findByServisId(servisId);
+        if (terpakai.isEmpty()) return;
+
+        String restoreStokSql = "UPDATE sparepart SET stok = stok + ? WHERE id = ?";
+        String deleteSql = "DELETE FROM penggunaan_sparepart WHERE servis_id = ?";
+        Connection conn = null;
+        try {
+            conn = DatabaseConnection.getConnection();
+            conn.setAutoCommit(false);
+            try (PreparedStatement upd = conn.prepareStatement(restoreStokSql)) {
+                for (PenggunaanSparepart item : terpakai) {
+                    upd.setInt(1, item.getJumlah());
+                    upd.setInt(2, item.getSparepartId());
+                    upd.addBatch();
+                }
+                upd.executeBatch();
+            }
+            try (PreparedStatement del = conn.prepareStatement(deleteSql)) {
+                del.setInt(1, servisId);
+                del.executeUpdate();
+            }
+            conn.commit();
+        } catch (SQLException e) {
+            rollbackQuietly(conn);
+            throw new DatabaseException("Gagal mengembalikan stok sparepart: " + e.getMessage(), e);
+        } finally {
+            closeQuietly(conn);
+        }
+    }
+
     private void rollbackQuietly(Connection conn) {
         if (conn != null) {
             try {
