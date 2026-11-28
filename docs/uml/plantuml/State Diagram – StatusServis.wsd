@@ -1,0 +1,23 @@
+@startuml State_StatusServis
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+  BackgroundColor #F5F9FF
+  BorderColor #2F5597
+}
+hide empty description
+
+[*] --> MENUNGGU_PEMERIKSAAN : daftarServis()
+MENUNGGU_PEMERIKSAAN --> SEDANG_DIPERIKSA : mulaiPemeriksaan()
+MENUNGGU_PEMERIKSAAN --> MENUNGGU_PERSETUJUAN : simpanDiagnosisDanEstimasi()
+SEDANG_DIPERIKSA --> MENUNGGU_PERSETUJUAN : simpanDiagnosisDanEstimasi()
+MENUNGGU_PERSETUJUAN --> SEDANG_DIPERBAIKI : disetujui
+MENUNGGU_PERSETUJUAN --> DIBATALKAN : ditolak
+SEDANG_DIPERBAIKI --> SELESAI : selesaikanPerbaikan()
+SELESAI --> DIAMBIL_PELANGGAN : pembayaran LUNAS
+MENUNGGU_PEMERIKSAAN --> DIBATALKAN : batalkanServis()
+SEDANG_DIPERIKSA --> DIBATALKAN : batalkanServis()
+SEDANG_DIPERBAIKI --> DIBATALKAN : batalkanServis()
+DIAMBIL_PELANGGAN --> [*]
+DIBATALKAN --> [*]
+@enduml

@@ -1,0 +1,51 @@
+@startuml SD_Pemeriksaan_Estimasi
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam sequence {
+  LifeLineBorderColor #2F5597
+  ParticipantBackgroundColor #F5F9FF
+  ParticipantBorderColor #2F5597
+}
+autonumber
+
+actor "Teknisi" as Tek
+actor "Admin" as Admin
+boundary "ServisDetailDialog" as View
+control "ServisController" as Ctrl
+participant "ServisService" as Svc
+participant "DiagnosisDAO" as DDao
+participant "EstimasiBiayaDAO" as EDao
+participant "ServisDAO" as SDao
+
+== Pemeriksaan ==
+Tek -> View : klik Mulai Pemeriksaan
+View -> Ctrl : mulaiPemeriksaan(id)
+Ctrl -> Svc : mulaiPemeriksaan(id)
+Svc -> SDao : updateStatus(SEDANG_DIPERIKSA)
+
+== Diagnosis & Estimasi ==
+Tek -> View : isi diagnosis, tingkat kerusakan, biaya jasa & sparepart
+View -> Ctrl : simpanDiagnosisDanEstimasi(...)
+Ctrl -> Svc : simpanDiagnosisDanEstimasi(...)
+Svc -> Svc : cek status & validasi biaya (total > 0)
+alt status salah / biaya tidak valid
+  Svc --> View : throw BusinessRuleException / ValidationException
+else valid
+  Svc -> DDao : saveOrUpdate(Diagnosis)
+  Svc -> EDao : saveOrUpdate(EstimasiBiaya.hitungTotal())
+  Svc -> SDao : updateStatus(MENUNGGU_PERSETUJUAN)
+end
+
+== Persetujuan Pelanggan ==
+Admin -> View : catat keputusan pelanggan
+View -> Ctrl : catatPersetujuan(id, disetujui, catatan)
+Ctrl -> Svc : catatPersetujuanPelanggan(id, disetujui, catatan)
+alt disetujui
+  Svc -> EDao : updateKeputusan(DISETUJUI)
+  Svc -> SDao : updateStatus(SEDANG_DIPERBAIKI)
+else ditolak
+  Svc -> EDao : updateKeputusan(DITOLAK)
+  Svc -> SDao : updateStatus(DIBATALKAN)
+end
+@enduml

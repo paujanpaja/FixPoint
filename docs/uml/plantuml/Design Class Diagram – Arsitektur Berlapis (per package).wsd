@@ -1,0 +1,140 @@
+@startuml DCD_Arsitektur_FixPoint
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #F5F9FF
+  BorderColor #2F5597
+}
+hide empty members
+
+package "com.fixpoint.view" {
+  class MainFrame
+  class LoginPanel
+  class ServisPanel
+  class PembayaranPanel
+}
+
+package "com.fixpoint.controller" {
+  class AppContext {
+    -authService : AuthService
+    -servisService : ServisService
+    -pembayaranService : PembayaranService
+    +getAuthService() : AuthService
+    +getServisService() : ServisService
+    +getPembayaranService() : PembayaranService
+  }
+  class LoginController {
+    +login(username : String, password : String) : Pengguna
+    +logout() : void
+  }
+  class ServisController {
+    +daftarServis(...) : Servis
+    +mulaiPemeriksaan(id : int) : void
+    +simpanDiagnosisDanEstimasi(...) : void
+    +catatPersetujuan(id : int, disetujui : boolean, c : String) : void
+    +catatPenggunaanSparepart(id : int, sp : int, jml : int) : void
+    +selesaikanPerbaikan(id : int) : void
+  }
+  class PembayaranController {
+    +prosesPembayaran(servisId : int, metode : String, jumlah : double) : Pembayaran
+  }
+}
+
+package "com.fixpoint.service" {
+  class AuthService {
+    -currentUser : Pengguna
+    +login(u : String, p : String) : Pengguna
+    +logout() : void
+    +isAdmin() : boolean
+    +isTeknisi() : boolean
+  }
+  class ServisService {
+    +daftarServis(...) : Servis
+    +mulaiPemeriksaan(id : int) : void
+    +simpanDiagnosisDanEstimasi(...) : void
+    +catatPersetujuanPelanggan(id : int, ok : boolean, c : String) : void
+    +catatPenggunaanSparepart(id : int, sp : int, jml : int) : void
+    +selesaikanPerbaikan(id : int) : void
+    +batalkanServis(id : int) : void
+  }
+  class PembayaranService {
+    +prosesPembayaran(servisId : int, metode : String, jumlah : double) : Pembayaran
+  }
+}
+
+package "com.fixpoint.dao" {
+  class PenggunaDAO {
+    +findByUsername(u : String) : Pengguna
+  }
+  class ServisDAO {
+    +findById(id : int) : Servis
+    +insert(s : Servis) : int
+    +updateStatus(id : int, st : StatusServis, t : Timestamp) : void
+  }
+  class DiagnosisDAO
+  class EstimasiBiayaDAO
+  class PenggunaanSparepartDAO
+  class PembayaranDAO
+}
+
+package "com.fixpoint.config" {
+  class DatabaseConnection {
+    +getConnection() : Connection
+  }
+}
+
+package "com.fixpoint.exception" {
+  class ValidationException
+  class BusinessRuleException
+  class AuthenticationException
+  class InsufficientStockException
+  class DatabaseException
+}
+
+package "com.fixpoint.model" {
+  class Servis
+  class Pengguna
+}
+
+MainFrame *-- LoginPanel
+MainFrame *-- ServisPanel
+MainFrame *-- PembayaranPanel
+MainFrame --> AppContext
+
+LoginPanel ..> LoginController
+ServisPanel ..> ServisController
+PembayaranPanel ..> PembayaranController
+
+LoginController --> AppContext
+ServisController --> AppContext
+PembayaranController --> AppContext
+
+AppContext o-- AuthService
+AppContext o-- ServisService
+AppContext o-- PembayaranService
+
+AuthService ..> PenggunaDAO
+ServisService ..> ServisDAO
+ServisService ..> DiagnosisDAO
+ServisService ..> EstimasiBiayaDAO
+ServisService ..> PenggunaanSparepartDAO
+PembayaranService ..> PembayaranDAO
+PembayaranService --> ServisService
+
+ServisDAO ..> DatabaseConnection
+PenggunaDAO ..> DatabaseConnection
+
+ServisService ..> Servis
+AuthService ..> Pengguna
+
+ServisService ..> ValidationException : <<throws>>
+ServisService ..> BusinessRuleException : <<throws>>
+AuthService ..> AuthenticationException : <<throws>>
+PenggunaanSparepartDAO ..> InsufficientStockException : <<throws>>
+ServisDAO ..> DatabaseException : <<throws>>
+@enduml

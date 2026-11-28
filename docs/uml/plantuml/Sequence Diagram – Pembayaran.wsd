@@ -1,0 +1,40 @@
+@startuml SD_Pembayaran
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam sequence {
+  LifeLineBorderColor #2F5597
+  ParticipantBackgroundColor #F5F9FF
+  ParticipantBorderColor #2F5597
+}
+autonumber
+
+actor "Admin" as Admin
+boundary "PembayaranPanel" as View
+control "PembayaranController" as Ctrl
+participant "PembayaranService" as Svc
+participant "ServisService" as SSvc
+participant "PembayaranDAO" as DAO
+database "MySQL" as DB
+
+Admin -> View : pilih servis, metode, jumlah bayar
+View -> Ctrl : prosesPembayaran(servisId, metode, jumlah)
+Ctrl -> Svc : prosesPembayaran(servisId, metode, jumlah)
+Svc -> SSvc : getDetail(servisId)
+SSvc --> Svc : Servis
+Svc -> Svc : cek status = SELESAI & belum ada pembayaran
+Svc -> Svc : totalTagihan = servis.hitungTotalTagihanAktual()
+
+alt status bukan SELESAI / sudah dibayar
+  Svc --> View : throw BusinessRuleException
+else jumlah < totalTagihan
+  Svc --> View : throw ValidationException
+else pembayaran valid
+  Svc -> DAO : prosesPembayaran(Pembayaran)
+  DAO -> DB : INSERT pembayaran (LUNAS)
+  DAO -> DB : UPDATE servis SET status = DIAMBIL_PELANGGAN
+  DAO --> Svc : OK (transaksi atomik)
+  Svc --> View : Pembayaran
+  View --> Admin : tampilkan bukti pembayaran
+end
+@enduml

@@ -1,0 +1,48 @@
+@startuml SD_DaftarServis
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam sequence {
+  LifeLineBorderColor #2F5597
+  ParticipantBackgroundColor #F5F9FF
+  ParticipantBorderColor #2F5597
+}
+autonumber
+
+actor "Admin" as Admin
+boundary "ServisPanel" as View
+control "ServisController" as Ctrl
+participant "ServisService" as Svc
+participant "ServisDAO" as DAO
+database "MySQL" as DB
+
+Admin -> View : pilih pelanggan, perangkat, teknisi, isi keluhan
+activate View
+View -> Ctrl : daftarServis(pelId, perId, tekId, keluhan, catatan)
+activate Ctrl
+Ctrl -> Svc : daftarServis(...)
+activate Svc
+Svc -> Svc : validasi pelanggan, perangkat, teknisi, keluhan
+
+alt ada data wajib kosong
+  Svc --> Ctrl : throw ValidationException
+  Ctrl --> View : exception
+  View --> Admin : tampilkan pesan validasi
+else data valid
+  Svc -> DAO : countTodayServis()
+  DAO --> Svc : jumlah hari ini
+  Svc -> Svc : CodeGenerator.generateKodeServis(seq)
+  Svc -> DAO : existsByKode(kode)
+  DAO --> Svc : false
+  Svc -> DAO : insert(Servis, status MENUNGGU_PEMERIKSAAN)
+  DAO -> DB : INSERT INTO servis
+  DB --> DAO : id baru
+  Svc -> Svc : getDetail(id)
+  Svc --> Ctrl : Servis
+  deactivate Svc
+  Ctrl --> View : Servis
+  deactivate Ctrl
+  View --> Admin : tampilkan kode servis & refresh tabel
+end
+deactivate View
+@enduml

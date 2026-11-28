@@ -1,0 +1,46 @@
+@startuml SD_Login
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+skinparam sequence {
+  LifeLineBorderColor #2F5597
+  ParticipantBackgroundColor #F5F9FF
+  ParticipantBorderColor #2F5597
+}
+autonumber
+
+actor "Admin / Teknisi" as User
+boundary "LoginPanel" as View
+control "LoginController" as Ctrl
+participant "AuthService" as Svc
+participant "PenggunaDAO" as DAO
+database "MySQL" as DB
+
+User -> View : isi username & password, klik Login
+activate View
+View -> Ctrl : login(username, password)
+activate Ctrl
+Ctrl -> Svc : login(username, password)
+activate Svc
+Svc -> Svc : validasi input (ValidationUtil)
+Svc -> DAO : findByUsername(username)
+activate DAO
+DAO -> DB : SELECT * FROM pengguna WHERE username = ?
+DB --> DAO : row
+DAO --> Svc : Pengguna / null
+deactivate DAO
+
+alt user null / akun nonaktif / password salah
+  Svc --> Ctrl : throw AuthenticationException
+  Ctrl --> View : exception
+  View --> User : tampilkan pesan kesalahan
+else kredensial valid (PasswordUtil.verify)
+  Svc -> Svc : currentUser = user
+  Svc --> Ctrl : Pengguna
+  deactivate Svc
+  Ctrl --> View : Pengguna
+  deactivate Ctrl
+  View --> User : buka MainFrame sesuai role
+end
+deactivate View
+@enduml

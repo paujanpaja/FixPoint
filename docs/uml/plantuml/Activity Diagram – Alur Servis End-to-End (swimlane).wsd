@@ -1,0 +1,50 @@
+@startuml AD_AlurServis
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #F5F9FF
+  BorderColor #2F5597
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #8D6E00
+}
+
+|Admin|
+start
+:Catat data pelanggan & perangkat;
+:Daftarkan servis + pilih teknisi;
+note right: Status = Menunggu Pemeriksaan
+
+|Teknisi|
+:Mulai pemeriksaan;
+:Catat diagnosis & estimasi biaya;
+
+|Sistem|
+:Hitung total estimasi;
+:Status = Menunggu Persetujuan;
+
+|Admin|
+:Informasikan estimasi ke pelanggan;
+if (Pelanggan menyetujui?) then (ya)
+  |Sistem|
+  :Status = Sedang Diperbaiki;
+  |Teknisi|
+  :Lakukan perbaikan;
+  :Catat sparepart terpakai;
+  |Sistem|
+  :Kurangi stok sparepart;
+  |Teknisi|
+  :Selesaikan perbaikan;
+  |Sistem|
+  :Status = Selesai;
+  |Admin|
+  repeat :Proses pembayaran;
+  repeat while (Jumlah bayar kurang dari tagihan?) is (ya) not (tidak)
+  |Sistem|
+  :Simpan pembayaran LUNAS;
+  :Status = Diambil Pelanggan;
+else (tidak)
+  |Sistem|
+  :Status = Dibatalkan;
+endif
+stop
+@enduml

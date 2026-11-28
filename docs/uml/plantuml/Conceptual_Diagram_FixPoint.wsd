@@ -1,0 +1,82 @@
+@startuml Conceptual_FixPoint
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFF8E1
+  BorderColor #8D6E00
+}
+hide methods
+hide circle
+
+class Pengguna {
+  nama
+  username
+  role
+}
+class Admin
+class Teknisi {
+  spesialisasi
+}
+class Pelanggan {
+  nama
+  noTelepon
+  alamat
+}
+class Perangkat {
+  merek
+  model
+  serialNumber
+}
+class Smartphone {
+  imei
+  ukuranLayar
+}
+class Laptop {
+  processor
+  ramSize
+}
+class Servis {
+  kodeServis
+  keluhan
+  status
+}
+class Diagnosis {
+  deskripsi
+  tingkatKerusakan
+}
+class EstimasiBiaya {
+  biayaJasa
+  biayaSparepart
+  totalBiaya
+}
+class Sparepart {
+  nama
+  hargaSatuan
+  stok
+}
+class PenggunaanSparepart {
+  jumlah
+  subtotal
+}
+class Pembayaran {
+  metodeBayar
+  jumlahBayar
+}
+
+Pengguna <|-- Admin
+Pengguna <|-- Teknisi
+Perangkat <|-- Smartphone
+Perangkat <|-- Laptop
+
+Pelanggan "1" -- "0..*" Perangkat : memiliki
+Pelanggan "1" -- "0..*" Servis : mengajukan
+Perangkat "1" -- "0..*" Servis : diperbaiki
+Teknisi "1" -- "0..*" Servis : menangani
+Servis "1" *-- "0..1" Diagnosis
+Servis "1" *-- "0..1" EstimasiBiaya
+Servis "1" *-- "0..*" PenggunaanSparepart
+Servis "1" -- "0..1" Pembayaran : dibayar
+PenggunaanSparepart "0..*" -- "1" Sparepart : mengacu
+@enduml

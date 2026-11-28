@@ -1,0 +1,109 @@
+@startuml ERD_FixPoint
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+hide circle
+skinparam class {
+  BackgroundColor #F1F8E9
+  BorderColor #33691E
+}
+
+entity "pengguna" as pengguna {
+  *id : INT <<PK>>
+  --
+  nama : VARCHAR(100)
+  username : VARCHAR(50) <<UK>>
+  password_hash : VARCHAR(255)
+  role : ENUM('ADMIN','TEKNISI')
+  spesialisasi : VARCHAR(100)
+  no_telepon : VARCHAR(20)
+  aktif : BOOLEAN
+}
+entity "pelanggan" as pelanggan {
+  *id : INT <<PK>>
+  --
+  nama : VARCHAR(100)
+  no_telepon : VARCHAR(20)
+  alamat : TEXT
+  email : VARCHAR(100)
+  tanggal_daftar : DATE
+}
+entity "perangkat" as perangkat {
+  *id : INT <<PK>>
+  --
+  #pelanggan_id : INT <<FK>>
+  tipe_perangkat : ENUM('SMARTPHONE','LAPTOP')
+  merek : VARCHAR(50)
+  model : VARCHAR(100)
+  serial_number : VARCHAR(100)
+  imei : VARCHAR(20)
+  ukuran_layar : VARCHAR(20)
+  processor : VARCHAR(100)
+  ram_size : VARCHAR(20)
+}
+entity "sparepart" as sparepart {
+  *id : INT <<PK>>
+  --
+  nama : VARCHAR(100)
+  kategori : VARCHAR(50)
+  harga_satuan : DECIMAL(12,2)
+  stok : INT
+  stok_minimum : INT
+}
+entity "servis" as servis {
+  *id : INT <<PK>>
+  --
+  kode_servis : VARCHAR(20) <<UK>>
+  #pelanggan_id : INT <<FK>>
+  #perangkat_id : INT <<FK>>
+  #teknisi_id : INT <<FK>>
+  keluhan : TEXT
+  status : ENUM(7 status)
+  catatan_tambahan : TEXT
+  tanggal_masuk : TIMESTAMP
+  tanggal_selesai : TIMESTAMP
+}
+entity "diagnosis" as diagnosis {
+  *id : INT <<PK>>
+  --
+  #servis_id : INT <<FK, UK>>
+  deskripsi : TEXT
+  tingkat_kerusakan : ENUM('RINGAN','SEDANG','BERAT')
+}
+entity "estimasi_biaya" as estimasi {
+  *id : INT <<PK>>
+  --
+  #servis_id : INT <<FK, UK>>
+  biaya_jasa : DECIMAL(12,2)
+  biaya_sparepart : DECIMAL(12,2)
+  total_biaya : DECIMAL(12,2)
+  status_persetujuan : ENUM('MENUNGGU','DISETUJUI','DITOLAK')
+}
+entity "penggunaan_sparepart" as pakai {
+  *id : INT <<PK>>
+  --
+  #servis_id : INT <<FK>>
+  #sparepart_id : INT <<FK>>
+  jumlah : INT
+  harga_satuan : DECIMAL(12,2)
+  subtotal : DECIMAL(12,2)
+}
+entity "pembayaran" as pembayaran {
+  *id : INT <<PK>>
+  --
+  #servis_id : INT <<FK, UK>>
+  metode_bayar : ENUM('TUNAI','TRANSFER','QRIS')
+  jumlah_bayar : DECIMAL(12,2)
+  status : ENUM('LUNAS','DIBATALKAN')
+}
+
+pelanggan ||--o{ perangkat
+pelanggan ||--o{ servis
+perangkat ||--o{ servis
+pengguna ||--o{ servis : teknisi
+servis ||--o| diagnosis
+servis ||--o| estimasi
+servis ||--o{ pakai
+sparepart ||--o{ pakai
+servis ||--o| pembayaran
+@enduml

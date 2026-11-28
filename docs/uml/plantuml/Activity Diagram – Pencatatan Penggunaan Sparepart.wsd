@@ -1,0 +1,32 @@
+@startuml AD_Sparepart
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam activity {
+  BackgroundColor #F5F9FF
+  BorderColor #2F5597
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #8D6E00
+}
+
+start
+:Teknisi memilih sparepart & jumlah;
+if (Status = Sedang Diperbaiki?) then (tidak)
+  #FFCDD2:BusinessRuleException;
+  stop
+else (ya)
+endif
+if (Jumlah > 0?) then (tidak)
+  #FFCDD2:ValidationException;
+  stop
+else (ya)
+endif
+if (Stok mencukupi?) then (tidak)
+  #FFCDD2:InsufficientStockException;
+  stop
+else (ya)
+endif
+:Simpan ke penggunaan_sparepart;
+:Kurangi stok sparepart;
+:Hitung ulang total tagihan aktual;
+stop
+@enduml

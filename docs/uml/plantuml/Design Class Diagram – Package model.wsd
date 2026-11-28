@@ -1,0 +1,159 @@
+@startuml DCD_Model_FixPoint
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam class {
+  BackgroundColor #F5F9FF
+  BorderColor #2F5597
+  ArrowColor #333333
+}
+hide empty members
+
+package "com.fixpoint.model" {
+
+  interface Searchable <<interface>> {
+    +matchesKeyword(keyword : String) : boolean
+  }
+  interface Reportable <<interface>> {
+    +generateSummaryReport() : String
+  }
+
+  abstract class Pengguna {
+    -id : int
+    -nama : String
+    -username : String
+    -passwordHash : String
+    -role : String
+    -noTelepon : String
+    -aktif : boolean
+    +getLabelAkses() : String {abstract}
+    +matchesKeyword(keyword : String) : boolean
+  }
+  class Admin {
+    +getLabelAkses() : String
+  }
+  class Teknisi {
+    -spesialisasi : String
+    +getLabelAkses() : String
+  }
+
+  abstract class Perangkat {
+    -id : int
+    -pelangganId : int
+    -tipePerangkat : String
+    -merek : String
+    -model : String
+    -serialNumber : String
+    +getInfoPerangkat() : String {abstract}
+    +getRingkasanSpesifikasi() : String {abstract}
+    +getBiayaPemeriksaanDasar() : double {abstract}
+    +getGaransiStandarHari() : int {abstract}
+    +matchesKeyword(keyword : String) : boolean
+  }
+  class Smartphone {
+    -imei : String
+    -ukuranLayar : String
+    +getBiayaPemeriksaanDasar() : double
+    +getGaransiStandarHari() : int
+  }
+  class Laptop {
+    -processor : String
+    -ramSize : String
+    +getBiayaPemeriksaanDasar() : double
+    +getGaransiStandarHari() : int
+  }
+
+  class Pelanggan {
+    -id : int
+    -nama : String
+    -noTelepon : String
+    -alamat : String
+    -email : String
+    -daftarPerangkat : List<Perangkat>
+    +tambahPerangkat(p : Perangkat) : void
+    +matchesKeyword(keyword : String) : boolean
+  }
+
+  class Servis {
+    -id : int
+    -kodeServis : String
+    -keluhan : String
+    -status : StatusServis
+    -catatanTambahan : String
+    -daftarSparepart : List<PenggunaanSparepart>
+    +hitungTotalSparepartTerpakai() : double
+    +hitungTotalTagihanAktual() : double
+    +matchesKeyword(keyword : String) : boolean
+    +generateSummaryReport() : String
+  }
+  enum StatusServis <<enumeration>> {
+    MENUNGGU_PEMERIKSAAN
+    SEDANG_DIPERIKSA
+    MENUNGGU_PERSETUJUAN
+    SEDANG_DIPERBAIKI
+    SELESAI
+    DIAMBIL_PELANGGAN
+    DIBATALKAN
+  }
+  class Diagnosis {
+    -deskripsi : String
+    -tingkatKerusakan : String
+  }
+  class EstimasiBiaya {
+    -biayaJasa : double
+    -biayaSparepart : double
+    -totalBiaya : double
+    -statusPersetujuan : String
+    +hitungTotal() : double
+  }
+  class Sparepart {
+    -nama : String
+    -kategori : String
+    -hargaSatuan : double
+    -stok : int
+    -stokMinimum : int
+    +cekKetersediaan(jumlah : int) : boolean
+    +kurangiStok(jumlah : int) : void
+    +tambahStok(jumlah : int) : void
+    +isStokMenipis() : boolean
+  }
+  class PenggunaanSparepart {
+    -jumlah : int
+    -hargaSatuan : double
+    -subtotal : double
+    +hitungSubtotal() : double
+  }
+  class Pembayaran {
+    -metodeBayar : String
+    -jumlahBayar : double
+    -status : String
+  }
+}
+
+Pengguna ..|> Searchable
+Perangkat ..|> Searchable
+Pelanggan ..|> Searchable
+Sparepart ..|> Searchable
+Servis ..|> Searchable
+Servis ..|> Reportable
+
+Admin --|> Pengguna
+Teknisi --|> Pengguna
+Smartphone --|> Perangkat
+Laptop --|> Perangkat
+
+Pelanggan "1" o-- "0..*" Perangkat : daftarPerangkat
+Servis "0..*" --> "1" Pelanggan
+Servis "0..*" --> "1" Perangkat
+Servis "0..*" --> "1" Teknisi
+Servis "1" --> "1" StatusServis
+Servis "1" *-- "0..1" Diagnosis
+Servis "1" *-- "0..1" EstimasiBiaya
+Servis "1" *-- "0..*" PenggunaanSparepart
+Servis "1" --> "0..1" Pembayaran
+PenggunaanSparepart "0..*" --> "1" Sparepart
+@enduml
