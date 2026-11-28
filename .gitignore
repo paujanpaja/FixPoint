@@ -1,0 +1,15 @@
+# NetBeans private settings and generated output
+/nbproject/private/
+/build/
+/dist/
+/test/classes/
+/test/results/
+
+# Compiled Java files
+*.class
+
+# Local editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
