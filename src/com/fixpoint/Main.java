@@ -19,8 +19,13 @@ public class Main {
         UIManager.put("TextComponent.arc", 8);
         UIManager.put("Component.focusWidth", 1);
         UIManager.put("Component.focusedBorderColor", ColorPalette.ACCENT);
+        UIManager.put("Component.borderColor", ColorPalette.BORDER_STRONG);
         UIManager.put("Table.selectionBackground", ColorPalette.ACCENT_SOFT);
         UIManager.put("Table.selectionForeground", ColorPalette.TEXT_PRIMARY);
+        UIManager.put("TableHeader.separatorColor", ColorPalette.BORDER);
+        UIManager.put("ScrollBar.width", 10);
+        UIManager.put("ScrollBar.thumbArc", 999);
+        UIManager.put("ScrollBar.trackArc", 999);
         UIManager.put("Panel.background", Color.WHITE);
 
         SwingUtilities.invokeLater(() -> {
